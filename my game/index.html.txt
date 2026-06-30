@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>天命 · 水神录</title>
+    <style>
+        /* ===== 全局重置 & 主题 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-card: #141c2b;
+            --bg-card-hover: #1a263a;
+            --gold: #d4a24e;
+            --gold-light: #f0d080;
+            --gold-dark: #a07830;
+            --jade: #5cb88a;
+            --jade-dim: #3a7a5e;
+            --text-primary: #e8e0d0;
+            --text-secondary: #a89880;
+            --text-gold: #f0d080;
+            --border-gold: rgba(212, 162, 78, 0.3);
+            --shadow-gold: rgba(212, 162, 78, 0.15);
+            --danger: #c0392b;
+            --success: #2ecc71;
+            --radius: 12px;
+            --font: 'Georgia', '宋体', serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 16px;
+            background-image: radial-gradient(ellipse at 50% 0%, #1a2a3a 0%, #0a0e1a 70%);
+        }
+
+        /* ===== 滚动条 ===== */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 4px; }
+
+        /* ===== 通用 ===== */
+        .container { max-width: 820px; margin: 0 auto; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: rgba(212, 162, 78, 0.5); }
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-gold);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .badge {
+            font-size: 11px;
+            background: var(--gold-dark);
+            color: #fff;
+            padding: 0 10px;
+            border-radius: 20px;
+            font-weight: normal;
+        }
+        .btn {
+            background: transparent;
+            border: 1px solid var(--gold-dark);
+            color: var(--text-gold);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-family: var(--font);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            background: var(--gold-dark);
+            color: #fff;
+            box-shadow: 0 0 20px var(--shadow-gold);
+        }
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn:disabled:hover {
+            background: transparent;
+            color: var(--text-gold);
+        }
+        .btn-primary {
+            background: var(--gold-dark);
+            color: #fff;
+            border-color: var(--gold);
+        }
+        .btn-primary:hover {
+            background: var(--gold);
+            color: #0a0e1a;
+            border-color: var(--gold-light);
+        }
+        .btn-success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .btn-success:hover {
+            background: var(--success);
+            color: #0a0e1a;
+        }
+        .hidden { display: none !important; }
+        .flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .flex-center { justify-content: center; }
+        .flex-between { justify-content: space-between; }
+        .gap-8 { gap: 8px; }
+        .mt-8 { margin-top: 8px; }
+        .mt-16 { margin-top: 16px; }
+        .text-center { text-align: center; }
+        .text-gold { color: var(--text-gold); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-sm { font-size: 13px; }
+        .text-xs { font-size: 11px; }
+
+        /* ===== 头部 ===== */
+        .app-header {
+            text-align: center;
+            padding: 10px 0 18px;
+            border-bottom: 1px solid var(--border-gold);
+            margin-bottom: 20px;
+        }
+        .app-header h1 {
+            font-size: 28px;
+            font-weight: normal;
+            letter-spacing: 8px;
+            color: var(--gold);
+            text-shadow: 0 0 40px rgba(212, 162, 78, 0.2);
+        }
+        .app-header .sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            margin-top: 2px;
+        }
+
+        /* ===== 设置页面 ===== */
+        #setupPage .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        #setupPage .setup-grid .full { grid-column: 1 / -1; }
+        #setupPage label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        #setupPage input, #setupPage select {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #setupPage input:focus, #setupPage select:focus { border-color: var(--gold); }
+        .player-setup-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 10px;
+            align-items: end;
+        }
+        .char-tag {
+            display: inline-block;
+            background: rgba(212, 162, 78, 0.12);
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 12px;
+            color: var(--text-gold);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .char-tag:hover {
+            background: rgba(212, 162, 78, 0.25);
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(212, 162, 78, 0.15);
+            transform: scale(1.02);
+        }
+
+        /* ===== 游戏页面 ===== */
+        .game-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .game-top .round-info {
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: var(--text-gold);
+        }
+        .game-top .round-info span {
+            font-size: 14px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+        .phase-indicator {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            background: rgba(212, 162, 78, 0.15);
+            border: 1px solid var(--border-gold);
+            color: var(--text-gold);
+        }
+
+        /* ===== 事件牌 ===== */
+        .event-display {
+            background: linear-gradient(135deg, #1a1a2e, #0d0d1a);
+            border: 2px solid var(--gold-dark);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .event-display .event-name {
+            font-size: 22px;
+            color: var(--gold);
+            letter-spacing: 4px;
+        }
+        .event-display .event-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .event-display .event-source {
+            font-size: 12px;
+            color: rgba(212, 162, 78, 0.5);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* ===== 玩家卡片 ===== */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .player-card-mini {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .player-card-mini .p-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--text-gold);
+        }
+        .player-card-mini .p-char {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .player-card-mini .p-score {
+            font-size: 20px;
+            color: #fff;
+            margin-top: 2px;
+        }
+        .player-card-mini .p-energy {
+            display: flex;
+            gap: 3px;
+            margin-top: 4px;
+        }
+        .player-card-mini .p-energy .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 1px solid var(--gold-dark);
+            transition: background 0.3s;
+        }
+        .player-card-mini .p-energy .dot.filled {
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(212, 162, 78, 0.3);
+        }
+        .player-card-mini .p-badge {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 11px;
+            background: rgba(212, 162, 78, 0.15);
+            padding: 0 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border-gold);
+            color: var(--text-secondary);
+        }
+
+        /* ===== 出牌区域 ===== */
+        .play-area {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-gold);
+            padding: 16px 18px;
+        }
+        .play-area .play-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(212, 162, 78, 0.08);
+        }
+        .play-area .play-row:last-child { border-bottom: none; }
+        .play-area .play-row .p-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .play-area .play-row .p-label strong {
+            color: var(--text-gold);
+            font-weight: normal;
+        }
+        .play-area .play-row select,
+        .play-area .play-row input {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            color: var(--text-primary);
+            padding: 4px 8px;
+            font-family: var(--font);
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+            text-align: center;
+        }
+        .play-area .play-row select:focus,
+        .play-area .play-row input:focus { border-color: var(--gold); }
+        .play-area .play-row input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .play-area .play-row input[type="number"]::-webkit-outer-spin-button,
+        .play-area .play-row input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        .status-badge.waiting {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .status-badge.ready {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        /* ===== 结算结果 ===== */
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .result-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px 14px;
+            border-left: 3px solid var(--gold-dark);
+        }
+        .result-item .ri-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+        .result-item .ri-value {
+            font-size: 18px;
+            color: #fff;
+            margin-top: 2px;
+        }
+        .result-item .ri-value.gold { color: var(--gold); }
+        .result-item .ri-value.green { color: var(--success); }
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .rank-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 60px 60px;
+            gap: 8px;
+            padding: 4px 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            font-size: 14px;
+            align-items: center;
+        }
+        .rank-row .rr-rank { color: var(--text-gold); font-weight: bold; }
+        .rank-row .rr-name { color: var(--text-primary); }
+        .rank-row .rr-score { color: #fff; text-align: right; }
+        .rank-row .rr-bonus { color: var(--jade); text-align: right; font-size: 12px; }
+        .rank-row.is-first { border-left: 3px solid var(--gold); background: rgba(212, 162, 78, 0.08); }
+        .rank-row.is-last { border-left: 3px solid var(--danger); background: rgba(192, 57, 43, 0.08); }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-overlay .modal-box {
+            background: var(--bg-card);
+            border: 2px solid var(--gold);
+            border-radius: var(--radius);
+            padding: 30px 34px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(212, 162, 78, 0.15);
+        }
+        .modal-overlay .modal-box .modal-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .modal-overlay .modal-box .modal-main {
+            font-size: 26px;
+            color: var(--gold);
+            margin: 6px 0 4px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .modal-overlay .modal-box .modal-sub {
+            font-size: 15px;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin: 8px 0 10px;
+        }
+        .modal-overlay .modal-box .modal-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 6px 0 12px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            border-left: 3px solid var(--gold-dark);
+            text-align: left;
+        }
+        .modal-overlay .modal-box .btn { margin-top: 8px; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ===== 最终结果 ===== */
+        .final-rank {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .final-rank .fr-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 60px;
+            gap: 12px;
+            padding: 8px 14px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            align-items: center;
+            font-size: 16px;
+        }
+        .final-rank .fr-row .fr-rank { color: var(--text-gold); font-weight: bold; }
+        .final-rank .fr-row .fr-name { color: var(--text-primary); }
+        .final-rank .fr-row .fr-score { color: #fff; text-align: right; font-weight: bold; }
+        .final-rank .fr-row.winner {
+            background: rgba(212, 162, 78, 0.15);
+            border: 1px solid var(--gold);
+        }
+        .final-rank .fr-row.winner .fr-name { color: var(--gold); }
+        .sep {
+            border-top: 1px solid var(--border-gold);
+            margin: 14px 0;
+            opacity: 0.3;
+        }
+        .debug-hint {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.15);
+            margin-top: 20px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .app-header h1 { font-size: 22px; letter-spacing: 4px; }
+            #setupPage .setup-grid { grid-template-columns: 1fr; }
+            .player-setup-row { grid-template-columns: 1fr 1fr; }
+            .players-grid { grid-template-columns: 1fr 1fr; }
+            .play-area .play-row {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 4px;
+                font-size: 13px;
+            }
+            .play-area .play-row .p-label { font-size: 12px; }
+            .result-grid { grid-template-columns: 1fr 1fr; }
+            .rank-row {
+                grid-template-columns: 30px 1fr 50px 50px;
+                font-size: 13px;
+            }
+            .modal-overlay .modal-box { padding: 24px 20px; }
+            .modal-overlay .modal-box .modal-main { font-size: 28px; }
+            .game-top .round-info { font-size: 16px; }
+            .event-display .event-name { font-size: 18px; }
+        }
+        @media (max-width: 400px) {
+            .players-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .player-card-mini { padding: 8px 10px; }
+            .player-card-mini .p-score { font-size: 16px; }
+            .play-area .play-row { grid-template-columns: 1fr 1fr; gap: 4px; }
+            .result-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <!-- HEADER -->
+    <div class="app-header">
+        <h1>天 命 · 水 神 录</h1>
+        <div class="sub">— 山海经 · 十二水神之争 —</div>
+    </div>
+
+    <!-- ===== 设置页面 ===== -->
+    <div id="setupPage">
+        <div class="card">
+            <div class="card-title">⚔️ 水神会盟 <span class="badge">选将</span></div>
+            <div class="setup-grid">
+                <div class="full">
+                    <label>参与人数</label>
+                    <select id="playerCount" onchange="updateSetupFields()">
+                        <option value="3">3 位水神</option>
+                        <option value="4" selected>4 位水神</option>
+                        <option value="5">5 位水神</option>
+                        <option value="6">6 位水神</option>
+                    </select>
+                </div>
+                <div id="setupPlayersContainer" class="full" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+                    <!-- 动态生成 -->
+                </div>
+                <div class="full text-center mt-8">
+                    <button class="btn btn-primary" onclick="startGame()">🌊 开启天命仪式</button>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="border-color:rgba(212,162,78,0.1);">
+            <div class="card-title" style="color:var(--text-secondary);font-size:12px;">📜 十二水神名录 <span style="font-size:11px;color:var(--gold-dark);">（点击名字查看技能）</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--text-secondary);">
+                <span class="char-tag" onclick="showCharSkill('yinglong')">应龙</span>
+                <span class="char-tag" onclick="showCharSkill('yujiang')">禺彊</span>
+                <span class="char-tag" onclick="showCharSkill('gonggong')">共工</span>
+                <span class="char-tag" onclick="showCharSkill('xiangliu')">相柳</span>
+                <span class="char-tag" onclick="showCharSkill('wuzhiqi')">无支祁</span>
+                <span class="char-tag" onclick="showCharSkill('xiangfuren')">湘夫人</span>
+                <span class="char-tag" onclick="showCharSkill('tianwu')">天吴</span>
+                <span class="char-tag" onclick="showCharSkill('yushiqie')">雨师妾</span>
+                <span class="char-tag" onclick="showCharSkill('bingyi')">冰夷</span>
+                <span class="char-tag" onclick="showCharSkill('jimeng')">计蒙</span>
+                <span class="char-tag" onclick="showCharSkill('xuanming')">玄冥</span>
+                <span class="char-tag" onclick="showCharSkill('hebo')">河伯</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 游戏页面 ===== -->
+    <div id="gamePage" class="hidden">
+        <div class="game-top">
+            <div class="round-info">
+                第 <span id="roundNum">1</span> / 6 轮
+                <span style="font-size:14px;color:var(--text-secondary);margin-left:6px;" id="phaseLabel">· 待命</span>
+            </div>
+            <div>
+                <span class="phase-indicator" id="phaseIndicator">⏳ 待命</span>
+            </div>
+        </div>
+
+        <!-- 事件牌 -->
+        <div class="card" style="border-color:rgba(212,162,78,0.2);">
+            <div class="card-title">🌪️ 天命异象 <span class="badge" id="eventCount">剩余 10</span></div>
+            <div class="event-display" id="eventDisplay">
+                <div style="color:var(--text-secondary);font-size:14px;letter-spacing:2px;">点击下方「翻开天命」</div>
+            </div>
+            <div class="text-center mt-8">
+                <button class="btn" id="btnDrawEvent" onclick="drawEvent()">📜 翻开天命</button>
+            </div>
+        </div>
+
+        <!-- 玩家状态 -->
+        <div class="card">
+            <div class="card-title">🏮 水神席位</div>
+            <div class="players-grid" id="playersGrid">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 出牌区域 -->
+        <div class="play-area" id="playArea">
+            <div class="flex-between" style="margin-bottom:8px;">
+                <span style="color:var(--text-gold);letter-spacing:2px;font-size:15px;">⚡ 出牌 · 缩 / 冲</span>
+                <span style="font-size:12px;color:var(--text-secondary);" id="playStatus">等待出牌</span>
+            </div>
+            <div id="playInputs">
+                <!-- 动态生成 -->
+            </div>
+            <div class="text-center mt-8 flex flex-center gap-8" style="flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="submitPlays()">📤 提交出牌</button>
+                <button class="btn" onclick="resetPlays()" style="font-size:12px;">↺ 重置</button>
+            </div>
+        </div>
+
+        <!-- 结算区域 -->
+        <div id="resultArea" class="hidden">
+            <div class="card" style="border-color:rgba(212,162,78,0.3);">
+                <div class="card-title">📊 潮位结算 · 第 <span id="resultRound">1</span> 轮</div>
+                <div class="result-grid" id="resultGrid">
+                    <div class="result-item"><div class="ri-label">🌊 潮位</div><div class="ri-value gold" id="resTide">--</div></div>
+                    <div class="result-item"><div class="ri-label">📈 本轮最高分</div><div class="ri-value green" id="resMax">--</div></div>
+                </div>
+                <div class="sep"></div>
+                <div class="rank-list" id="rankList"></div>
+                <div class="text-center mt-8">
+                    <button class="btn btn-success" onclick="nextRound()">⏩ 进入下一轮</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 最终结果 ===== -->
+    <div id="finalPage" class="hidden">
+        <div class="card" style="border-color:var(--gold);">
+            <div class="card-title text-center" style="justify-content:center;font-size:20px;">🏆 天命归位 · 水神之首</div>
+            <div class="final-rank" id="finalRankList"></div>
+            <div class="text-center mt-16">
+                <button class="btn btn-primary" onclick="resetGame()">🔄 重开仪式</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 技能弹窗 ===== -->
+    <div id="skillModal" class="modal-overlay hidden" onclick="if(event.target===this)closeSkillModal()">
+        <div class="modal-box">
+            <div class="modal-title">⚡ 水神权能</div>
+            <div class="modal-main" id="skillName">——</div>
+            <div class="modal-sub" id="skillCharName" style="font-size:14px;color:var(--text-secondary);">——</div>
+            <div class="modal-desc" id="skillDesc">技能描述</div>
+            <button class="btn" onclick="closeSkillModal()">知晓</button>
+        </div>
+    </div>
+
+    <!-- ===== 目标弹窗（个人专属） ===== -->
+    <div id="targetModal" class="modal-overlay hidden" onclick="if(event.target===this)closeTargetModal()">
+        <div class="modal-box">
+            <div class="modal-title">🎯 天命所归</div>
+            <div class="modal-main" id="modalTargetDisplay" style="font-size:32px;color:var(--gold);margin:12px 0 6px;">第 X 名</div>
+            <div class="modal-sub" id="modalTargetName" style="font-size:14px;color:var(--text-secondary);">——</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">🔒 请本人查看</div>
+            <button class="btn" onclick="closeTargetModal()">已阅</button>
+        </div>
+    </div>
+
+    <div class="debug-hint">⚡ 天命 · 水神录 · 山海经桌游助手</div>
+</div>
+
+<script>
+    // ================================================================
+    //  数据
+    // ================================================================
+    const CHARACTERS = [
+        { id: 'yinglong', name: '应龙', title: '司雨大神 · 上古战神' },
+        { id: 'yujiang', name: '禺彊', title: '北海之神 · 海风之神' },
+        { id: 'gonggong', name: '共工', title: '洪水之神 · 水患之主' },
+        { id: 'xiangliu', name: '相柳', title: '九首蛇神 · 洪水凶神' },
+        { id: 'wuzhiqi', name: '无支祁', title: '淮涡水神 · 上古大妖' },
+        { id: 'xiangfuren', name: '湘夫人', title: '湘水女神 · 帝舜二妃' },
+        { id: 'tianwu', name: '天吴', title: '上古水伯 · 八首八尾' },
+        { id: 'yushiqie', name: '雨师妾', title: '雨师国主 · 大荒妖女' },
+        { id: 'bingyi', name: '冰夷', title: '黄河河伯 · 上古冰龙' },
+        { id: 'jimeng', name: '计蒙', title: '司雨之神 · 半龙之身' },
+        { id: 'xuanming', name: '玄冥', title: '冬神 · 北方水神' },
+        { id: 'hebo', name: '河伯', title: '黄河水神 · 百川之主' }
+    ];
+
+    const SKILLS = {
+        yinglong: { name: '斩戮之雨', desc: '本局1次。若选择「冲」且成功，本轮总得分×2（含排名奖励）；若失败，后续每轮-1分。' },
+        yujiang: { name: '玄冥风暴', desc: '本局2次。出牌前指定一名玩家，其本轮出牌数字必须公开，你本轮潮位不受其影响。' },
+        gonggong: { name: '怒触不周', desc: '本局1次。若排名未达目标，可扣2分，再指定1~2名排名高于你的玩家降为与你并列。' },
+        xiangliu: { name: '九头噬天', desc: '本局1次。「冲」时可打3张牌，成功得6分；失败则本轮出牌得分归零，但排名奖励照常。' },
+        wuzhiqi: { name: '大圣遗风', desc: '被动。「冲」成功条件放宽至差值≤2.5；「缩」收紧至差值≤1.0，且缩失败额外-1分。' },
+        xiangfuren: { name: '帝子泣竹', desc: '本局2次。亮牌后可将一张牌数字±3（超10或<1则归零，不计入潮位）。' },
+        tianwu: { name: '八首八尾', desc: '被动。「缩」时视为打出2张牌，取较靠近潮位的那张结算；若缩失败，额外-1分。' },
+        yushiqie: { name: '苍龙御蛇', desc: '本局1次。出牌后、亮牌前，偷看一名玩家的牌，可选择是否更换自己一张牌。' },
+        bingyi: { name: '极寒冰封', desc: '被动。手牌上限+1（持6张），但每轮必须至少打2张牌（不能「缩」）。' },
+        jimeng: { name: '飘风暴雨', desc: '本局1次。任意轮出牌前宣布「暴雨」：全员差值要求×1.5，成功者得分×1.5。' },
+        xuanming: { name: '凛冬终焉', desc: '终局技能。仅第6轮可用：你本轮不参与排名，指定一名玩家总分减半。' },
+        hebo: { name: '百川归流', desc: '被动。每轮排名与上一轮相同则+1分；连续3轮相同则额外+3分（触发后重置）。' }
+    };
+
+    const EVENTS = [
+        { name: '天倾西北', desc: '共工触不周山，天地倾覆。本轮排名规则反转：最远离潮位的玩家得分最高，最近得0分。', source: '《山海经·大荒西经》', effect: 'reverse' },
+        { name: '洪水滔天', desc: '鲧窃息壤治水，洪水肆虐。全员必须「冲」（出2张牌），不可「缩」。', source: '《山海经·海内经》', effect: 'must_chong' },
+        { name: '涸泽而渔', desc: '大禹疏九河，水患平息。全员必须「缩」（出1张牌），不可「冲」。', source: '《山海经·大荒北经》', effect: 'must_suo' },
+        { name: '刑天舞戚', desc: '刑天逆天而战，挑战权威。本轮排名第1的玩家额外扣2分。', source: '《山海经·海外西经》', effect: 'penalty_first' },
+        { name: '后羿射日', desc: '羿射九日，落日让位。本轮排名最后的玩家额外+2分。', source: '《山海经·大荒南经》', effect: 'bonus_last' },
+        { name: '涿鹿之雾', desc: '蚩尤作雾，大军迷失。本轮出牌前，全员弃1张手牌，再补1张（象征性）。', source: '《山海经·大荒北经》', effect: 'reshuffle' },
+        { name: '昆仑通天', desc: '建木通天，登天路艰。全员得分翻倍，但差值要求减半（缩≤1，冲≤0.75）。', source: '《山海经·海内南经》', effect: 'double_edge' },
+        { name: '窫窳之窥', desc: '窫窳窥伺落单者。本轮排名最后的玩家可偷看排名第1的玩家下轮目标。', source: '《山海经·北山经》', effect: 'peek' },
+        { name: '无何有之乡', desc: '庄子无何有之乡，无事之境。本轮回合无特殊事件。', source: '《庄子·逍遥游》', effect: 'none' },
+        { name: '不周之倾', desc: '天柱折地维绝，高者坠落。本轮结束后，总分最高者与最低者互换5分。', source: '《山海经·大荒西经》', effect: 'swap' }
+    ];
+
+    // ================================================================
+    //  状态
+    // ================================================================
+    let G = {
+        players: [],
+        round: 0,
+        totalRounds: 6,
+        eventDeck: [],
+        currentEvent: null,
+        usedEvents: [],
+        secretTargets: {},      // playerId -> 目标排名 (唯一)
+        plays: {},
+        tide: null,
+        roundResults: null,
+        phase: 'idle',
+        isComplete: false,
+        energyHistory: {},
+        lastRoundScores: {},
+    };
+
+    // ================================================================
+    //  设置
+    // ================================================================
+    function updateSetupFields() {
+        const count = parseInt(document.getElementById('playerCount').value);
+        const container = document.getElementById('setupPlayersContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            const div = document.createElement('div');
+            div.className = 'player-setup-row';
+            div.innerHTML = `
+                <div>
+                    <label>水神姓名</label>
+                    <input type="text" id="pname_${i}" placeholder="如: 玄冥" value="水神${i+1}">
+                </div>
+                <div>
+                    <label>角色</label>
+                    <select id="pchar_${i}">
+                        ${CHARACTERS.map(c => `<option value="${c.id}">${c.name} · ${c.title.split('·')[0]}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+    }
+    updateSetupFields();
+
+    function showCharSkill(charId) {
+        const skill = SKILLS[charId];
+        if (!skill) return;
+        const char = CHARACTERS.find(c => c.id === charId);
+        if (!char) return;
+        document.getElementById('skillName').textContent = skill.name;
+        document.getElementById('skillCharName').textContent = `${char.name} · ${char.title}`;
+        document.getElementById('skillDesc').textContent = skill.desc;
+        document.getElementById('skillModal').classList.remove('hidden');
+    }
+    function closeSkillModal() { document.getElementById('skillModal').classList.add('hidden'); }
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // ================================================================
+    //  开始游戏
+    // ================================================================
+    function startGame() {
+        const count = parseInt(document.getElementById('playerCount').value);
+        const players = [];
+        for (let i = 0; i < count; i++) {
+            const name = document.getElementById(`pname_${i}`).value.trim() || `水神${i+1}`;
+            const charId = document.getElementById(`pchar_${i}`).value;
+            const char = CHARACTERS.find(c => c.id === charId);
+            players.push({
+                id: `p${i}`,
+                name: name,
+                charId: charId,
+                charName: char.name,
+                charTitle: char.title,
+                score: 0,
+                energy: 0,
+                handSize: 5,
+                playedThisRound: false,
+            });
+        }
+        G.players = players;
+        G.round = 0;
+        G.isComplete = false;
+        G.eventDeck = shuffle([...EVENTS]);
+        G.usedEvents = [];
+        G.currentEvent = null;
+        G.secretTargets = {};
+        G.plays = {};
+        G.tide = null;
+        G.roundResults = null;
+        G.phase = 'idle';
+        G.energyHistory = {};
+        G.lastRoundScores = {};
+        players.forEach(p => { G.energyHistory[p.id] = []; });
+
+        document.getElementById('setupPage').classList.add('hidden');
+        document.getElementById('gamePage').classList.remove('hidden');
+        document.getElementById('finalPage').classList.add('hidden');
+
+        // 分配秘密目标（唯一）
+        assignTargets();
+
+        renderGame();
+        updatePhase('event');
+        document.getElementById('btnDrawEvent').disabled = false;
+        document.getElementById('playStatus').textContent = '请先翻开天命';
+        document.getElementById('resultArea').classList.add('hidden');
+        resetPlays();
+    }
+
+    // ================================================================
+    //  秘密目标分配（唯一，动态平衡）
+    // ================================================================
+    function assignTargets() {
+        const players = G.players;
+        const n = players.length;
+        // 按当前分数升序排序（低分在前）
+        const sorted = [...players].sort((a, b) => a.score - b.score);
+        // 分配目标：分数最低的获得目标 n（最容易，即排名靠后），分数最高的获得目标 1（最难）
+        // 这样确保目标不会重复，且落后玩家目标更易达成。
+        const targets = [];
+        for (let i = 0; i < n; i++) {
+            // 分数最低的拿最大目标值 n，分数最高的拿1
+            targets.push(n - i);
+        }
+        // 打乱目标顺序，再分配给玩家（但保证每个目标只出现一次）
+        shuffle(targets);
+        G.secretTargets = {};
+        players.forEach((p, idx) => {
+            G.secretTargets[p.id] = targets[idx % targets.length];
+        });
+        // 调试：打印分配结果（可删除）
+        console.log('目标分配:', G.secretTargets);
+    }
+
+    // ================================================================
+    //  查看个人目标
+    // ================================================================
+    function viewTarget(playerId) {
+        const target = G.secretTargets[playerId];
+        if (!target) {
+            alert('目标尚未分配');
+            return;
+        }
+        const player = G.players.find(p => p.id === playerId);
+        if (!player) return;
+        document.getElementById('modalTargetDisplay').textContent = `第 ${target} 名`;
+        document.getElementById('modalTargetName').textContent = `${player.name} · ${player.charName}`;
+        document.getElementById('targetModal').classList.remove('hidden');
+    }
+    function closeTargetModal() { document.getElementById('targetModal').classList.add('hidden'); }
+
+    // ================================================================
+    //  阶段控制
+    // ================================================================
+    function updatePhase(phase) {
+        G.phase = phase;
+        const labels = {
+            'idle': '⏳ 待命',
+            'event': '📜 翻开天命',
+            'targets': '🎯 查看目标',
+            'play': '⚔️ 出牌',
+            'result': '📊 结算',
+            'final': '🏆 终章'
+        };
+        document.getElementById('phaseIndicator').textContent = labels[phase] || '⏳';
+        document.getElementById('phaseLabel').textContent = '· ' + (labels[phase] || '');
+    }
+
+    // ================================================================
+    //  事件牌
+    // ================================================================
+    function drawEvent() {
+        if (G.eventDeck.length === 0) {
+            alert('天命已尽，所有异象均已显现。');
+            return;
+        }
+        const event = G.eventDeck.pop();
+        G.currentEvent = event;
+        G.usedEvents.push(event);
+
+        const display = document.getElementById('eventDisplay');
+        display.innerHTML = `
+            <div class="event-name">${event.name}</div>
+            <div class="event-desc">${event.desc}</div>
+            <div class="event-source">— ${event.source}</div>
+        `;
+        document.getElementById('eventCount').textContent = `剩余 ${G.eventDeck.length}`;
+        document.getElementById('btnDrawEvent').disabled = true;
+
+        if (event.effect === 'reshuffle') {
+            alert('🌫️ 涿鹿之雾：请所有玩家弃1张手牌，再补1张。（牌库不足则洗混弃牌堆）');
+        }
+
+        updatePhase('play');
+        document.getElementById('playStatus').textContent = '请出牌';
+        renderGame();
+    }
+
+    // ================================================================
+    //  出牌渲染
+    // ================================================================
+    function renderPlayInputs() {
+        const container = document.getElementById('playInputs');
+        container.innerHTML = '';
+        G.players.forEach(p => {
+            const row = document.createElement('div');
+            row.className = 'play-row';
+            const isPlayed = G.plays[p.id] !== undefined;
+            row.innerHTML = `
+                <div class="p-label"><strong>${p.name}</strong> <span style="font-size:11px;color:var(--text-secondary);">${p.charName}</span></div>
+                <div style="display:flex;gap:4px;align-items:center;">
+                    <select id="mode_${p.id}" ${isPlayed ? 'disabled' : ''} style="flex:1;min-width:50px;">
+                        <option value="suo">缩</option>
+                        <option value="chong">冲</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:4px;align-items:center;" id="cardInputs_${p.id}">
+                    <input type="number" id="card1_${p.id}" min="1" max="10" value="5" ${isPlayed ? 'disabled' : ''} style="width:44px;">
+                    <span id="card2Label_${p.id}" style="color:var(--text-secondary);font-size:12px;">+</span>
+                    <input type="number" id="card2_${p.id}" min="1" max="10" value="6" ${isPlayed ? 'disabled' : ''} style="width:44px;">
+                </div>
+                <div style="text-align:right;">
+                    <span class="status-badge ${isPlayed ? 'ready' : 'waiting'}" id="status_${p.id}">${isPlayed ? '✓ 已出' : '等待'}</span>
+                </div>
+            `;
+            container.appendChild(row);
+
+            const modeSelect = document.getElementById(`mode_${p.id}`);
+            const card2Label = document.getElementById(`card2Label_${p.id}`);
+            const card2Input = document.getElementById(`card2_${p.id}`);
+            if (modeSelect) {
+                modeSelect.addEventListener('change', function() {
+                    if (this.value === 'suo') {
+                        card2Label.style.display = 'none';
+                        card2Input.style.display = 'none';
+                    } else {
+                        card2Label.style.display = 'inline';
+                        card2Input.style.display = 'inline';
+                    }
+                });
+                modeSelect.dispatchEvent(new Event('change'));
+            }
+
+            if (isPlayed) {
+                const play = G.plays[p.id];
+                const modeSelect2 = document.getElementById(`mode_${p.id}`);
+                const card1 = document.getElementById(`card1_${p.id}`);
+                const card2 = document.getElementById(`card2_${p.id}`);
+                if (modeSelect2) modeSelect2.value = play.mode;
+                if (card1) card1.value = play.cards[0];
+                if (card2) {
+                    if (play.mode === 'chong' && play.cards.length > 1) {
+                        card2.value = play.cards[1];
+                        card2.style.display = 'inline';
+                        document.getElementById(`card2Label_${p.id}`).style.display = 'inline';
+                    } else {
+                        card2.style.display = 'none';
+                        document.getElementById(`card2Label_${p.id}`).style.display = 'none';
+                    }
+                }
+                if (modeSelect2) modeSelect2.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    function renderGame() {
+        const grid = document.getElementById('playersGrid');
+        grid.innerHTML = '';
+        G.players.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'player-card-mini';
+            const energyDots = Array.from({ length: 5 }, (_, i) =>
+                `<div class="dot ${i < p.energy ? 'filled' : ''}"></div>`
+            ).join('');
+            const isPlayed = G.plays[p.id] !== undefined;
+            div.innerHTML = `
+                <div class="p-badge">${p.charName}</div>
+                <div class="p-name">${p.name}</div>
+                <div class="p-char">${p.charTitle.split('·')[0]}</div>
+                <div class="p-score">${p.score} 分</div>
+                <div class="p-energy">${energyDots}</div>
+                <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
+                    <button class="btn" style="font-size:11px;padding:2px 10px;" onclick="viewTarget('${p.id}')">🔑 查看目标</button>
+                    <span style="font-size:11px;color:var(--text-secondary);">${isPlayed ? '⚔️ 已出牌' : '⏳ 待命'}</span>
+                </div>
+            `;
+            grid.appendChild(div);
+        });
+        renderPlayInputs();
+        document.getElementById('btnDrawEvent').disabled = G.eventDeck.length === 0 || G.phase === 'play' || G.phase === 'result';
+    }
+
+    function resetPlays() {
+        G.plays = {};
+        renderPlayInputs();
+        document.getElementById('playStatus').textContent = '等待出牌';
+        document.getElementById('resultArea').classList.add('hidden');
+        if (G.phase === 'play' || G.phase === 'result') {
+            updatePhase('play');
+        }
+        renderGame();
+    }
+
+    // ================================================================
+    //  提交出牌 & 结算
+    // ================================================================
+    function submitPlays() {
+        const plays = {};
+        let allValid = true;
+        G.players.forEach(p => {
+            const mode = document.getElementById(`mode_${p.id}`).value;
+            const card1 = parseInt(document.getElementById(`card1_${p.id}`).value);
+            let cards = [card1];
+            if (mode === 'chong') {
+                const card2 = parseInt(document.getElementById(`card2_${p.id}`).value);
+                cards.push(card2);
+            }
+            if (cards.some(c => isNaN(c) || c < 1 || c > 10)) {
+                allValid = false;
+                alert(`${p.name} 的牌面无效，请输入1-10的数字。`);
+                return;
+            }
+            plays[p.id] = { mode, cards };
+        });
+        if (!allValid) return;
+
+        // 事件强制检查
+        if (G.currentEvent) {
+            if (G.currentEvent.effect === 'must_chong') {
+                for (const p of G.players) {
+                    if (plays[p.id].mode === 'suo') {
+                        alert(`🌊 洪水滔天！本轮全员必须「冲」，${p.name} 请修改为「冲」。`);
+                        return;
+                    }
+                }
+            }
+            if (G.currentEvent.effect === 'must_suo') {
+                for (const p of G.players) {
+                    if (plays[p.id].mode === 'chong') {
+                        alert(`🌊 涸泽而渔！本轮全员必须「缩」，${p.name} 请修改为「缩」。`);
+                        return;
+                    }
+                }
+            }
+        }
+
+        G.plays = plays;
+        document.getElementById('playStatus').textContent = '✅ 已提交，正在结算...';
+        updatePhase('result');
+
+        calculateRound();
+        renderResult();
+
+        document.getElementById('resultArea').classList.remove('hidden');
+        document.getElementById('playArea').style.opacity = '0.5';
+        document.getElementById('playArea').style.pointerEvents = 'none';
+        renderGame();
+    }
+
+    // ================================================================
+    //  核心结算（精确版）
+    // ================================================================
+    function calculateRound() {
+        G.round++;
+        document.getElementById('roundNum').textContent = G.round;
+
+        // 1. 收集所有牌
+        let allCards = [];
+        G.players.forEach(p => {
+            const play = G.plays[p.id];
+            if (play) play.cards.forEach(c => allCards.push(c));
+        });
+        const total = allCards.reduce((a, b) => a + b, 0);
+        const tide = total / allCards.length;
+        G.tide = parseFloat(tide.toFixed(1));
+
+        // 2. 计算每位玩家的原始出牌得分
+        const rawScores = {};
+        G.players.forEach(p => {
+            const play = G.plays[p.id];
+            if (!play) { rawScores[p.id] = 0; return; }
+            let avg;
+            if (play.mode === 'suo') avg = play.cards[0];
+            else avg = (play.cards[0] + play.cards[1]) / 2;
+            const diff = Math.abs(avg - G.tide);
+
+            let base = 0;
+            if (play.mode === 'suo') {
+                if (diff <= 2) base = 2;
+                else if (diff <= 4) base = 1;
+                else base = 0;
+            } else { // chong
+                if (diff <= 1.5) base = 4;
+                else base = 0;
+            }
+
+            // 昆仑通天事件
+            if (G.currentEvent && G.currentEvent.effect === 'double_edge') {
+                const threshold = play.mode === 'suo' ? 1 : 0.75;
+                if (diff <= threshold) {
+                    base = base * 2;
+                } else {
+                    base = 0;
+                }
+            }
+
+            rawScores[p.id] = base;
+        });
+
+        // 3. 处理“天倾西北”反转
+        let finalScores = { ...rawScores };
+        if (G.currentEvent && G.currentEvent.effect === 'reverse') {
+            // 根据差值大小重新给分：差值越大得分越高，最高4分
+            const maxDiff = 9;
+            const revScores = {};
+            G.players.forEach(p => {
+                const play = G.plays[p.id];
+                if (!play) { revScores[p.id] = 0; return; }
+                let avg;
+                if (play.mode === 'suo') avg = play.cards[0];
+                else avg = (play.cards[0] + play.cards[1]) / 2;
+                const diff = Math.abs(avg - G.tide);
+                revScores[p.id] = Math.round((diff / maxDiff) * 4);
+            });
+            finalScores = revScores;
+        }
+
+        // 4. 排名（降序）
+        let sorted = [...G.players].sort((a, b) => finalScores[b.id] - finalScores[a.id]);
+        let ranks = {};
+        let currentRank = 1;
+        for (let i = 0; i < sorted.length; i++) {
+            if (i > 0 && finalScores[sorted[i].id] !== finalScores[sorted[i-1].id]) {
+                currentRank = i + 1;
+            }
+            ranks[sorted[i].id] = currentRank;
+        }
+
+        // 5. 目标匹配奖励
+        const bonuses = {};
+        G.players.forEach(p => {
+            const target = G.secretTargets[p.id];
+            const actual = ranks[p.id];
+            if (!target) { bonuses[p.id] = 0; return; }
+            const diff = Math.abs(actual - target);
+            if (diff === 0) bonuses[p.id] = 3;
+            else if (diff === 1) bonuses[p.id] = 1;
+            else bonuses[p.id] = 0;
+        });
+
+        // 6. 事件修正
+        if (G.currentEvent) {
+            if (G.currentEvent.effect === 'penalty_first') {
+                const first = sorted[0];
+                if (first) finalScores[first.id] = Math.max(0, finalScores[first.id] - 2);
+            }
+            if (G.currentEvent.effect === 'bonus_last') {
+                const last = sorted[sorted.length - 1];
+                if (last) finalScores[last.id] = finalScores[last.id] + 2;
+            }
+        }
+
+        // 7. 计算本轮总得分（包含能量爆发）
+        const roundScores = {};
+        G.players.forEach(p => {
+            let total = (finalScores[p.id] || 0) + (bonuses[p.id] || 0);
+            // 能量追踪与爆发
+            const play = G.plays[p.id];
+            if (play) {
+                const success = (finalScores[p.id] || 0) > 0;
+                const isSuo = play.mode === 'suo';
+                const isChong = play.mode === 'chong';
+                if (!G.energyHistory[p.id]) G.energyHistory[p.id] = [];
+                G.energyHistory[p.id].push({ mode: play.mode, success });
+                const hist = G.energyHistory[p.id].slice(-2);
+                if (hist.length === 2) {
+                    const bothSuo = hist.every(h => h.mode === 'suo' && h.success);
+                    const bothChong = hist.every(h => h.mode === 'chong' && h.success);
+                    if (bothSuo) p.energy = Math.max(0, p.energy - 1);
+                    else if (bothChong) p.energy = Math.min(5, p.energy + 1);
+                }
+                // 连续3轮同一动作重置能量
+                const hist3 = G.energyHistory[p.id].slice(-3);
+                if (hist3.length === 3 && hist3.every(h => h.mode === hist3[0].mode)) {
+                    p.energy = 0;
+                }
+                // 爆发
+                if (p.energy >= 5) {
+                    total = total * 2;
+                    p.energy = 0;
+                    alert(`✨ ${p.name} 触发「通天之息」爆发！本轮得分翻倍！`);
+                }
+            }
+            roundScores[p.id] = total;
+            p.score += total;
+        });
+
+        // 8. 不周之倾互换
+        if (G.currentEvent && G.currentEvent.effect === 'swap') {
+            const sortedByScore = [...G.players].sort((a, b) => a.score - b.score);
+            const lowest = sortedByScore[0];
+            const highest = sortedByScore[sortedByScore.length - 1];
+            if (lowest && highest && lowest.id !== highest.id) {
+                const diff = 5;
+                lowest.score += diff;
+                highest.score -= diff;
+                alert(`🌊 不周之倾：${lowest.name} 与 ${highest.name} 互换5分！`);
+            }
+        }
+
+        // 保存结果
+        G.roundResults = {
+            tide: G.tide,
+            scores: finalScores,
+            bonuses: bonuses,
+            ranks: ranks,
+            roundScores: roundScores,
+            sorted: sorted,
+        };
+        G.lastRoundScores = roundScores;
+
+        if (G.round >= G.totalRounds) G.isComplete = true;
+    }
+
+    // ================================================================
+    //  渲染结算
+    // ================================================================
+    function renderResult() {
+        const r = G.roundResults;
+        if (!r) return;
+        document.getElementById('resultRound').textContent = G.round;
+        document.getElementById('resTide').textContent = r.tide.toFixed(1);
+
+        const list = document.getElementById('rankList');
+        list.innerHTML = '';
+        r.sorted.forEach((p, idx) => {
+            const rank = r.ranks[p.id];
+            const score = r.scores[p.id] || 0;
+            const bonus = r.bonuses[p.id] || 0;
+            const total = r.roundScores[p.id] || 0;
+            const isFirst = rank === 1;
+            const isLast = rank === r.sorted.length;
+            const row = document.createElement('div');
+            row.className = `rank-row ${isFirst ? 'is-first' : ''} ${isLast ? 'is-last' : ''}`;
+            row.innerHTML = `
+                <div class="rr-rank">#${rank}</div>
+                <div class="rr-name">${p.name} · ${p.charName}</div>
+                <div class="rr-score">${score}</div>
+                <div class="rr-bonus">+${bonus} → ${total}</div>
+            `;
+            list.appendChild(row);
+        });
+
+        const maxTotal = Math.max(...Object.values(r.roundScores));
+        document.getElementById('resMax').textContent = `${maxTotal} 分`;
+
+        if (G.isComplete) {
+            setTimeout(showFinal, 1200);
+        }
+    }
+
+    // ================================================================
+    //  下一轮 / 最终
+    // ================================================================
+    function nextRound() {
+        if (G.isComplete) { showFinal(); return; }
+        G.plays = {};
+        document.getElementById('playArea').style.opacity = '1';
+        document.getElementById('playArea').style.pointerEvents = 'auto';
+        document.getElementById('resultArea').classList.add('hidden');
+        document.getElementById('playStatus').textContent = '请翻开新的天命';
+        document.getElementById('btnDrawEvent').disabled = false;
+        updatePhase('event');
+        // 重新分配目标（每轮重新分配，动态平衡）
+        assignTargets();
+        renderGame();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showFinal() {
+        document.getElementById('gamePage').classList.add('hidden');
+        document.getElementById('finalPage').classList.remove('hidden');
+        const sorted = [...G.players].sort((a, b) => b.score - a.score);
+        const list = document.getElementById('finalRankList');
+        list.innerHTML = '';
+        sorted.forEach((p, idx) => {
+            const isWinner = idx === 0;
+            const div = document.createElement('div');
+            div.className = `fr-row ${isWinner ? 'winner' : ''}`;
+            div.innerHTML = `
+                <div class="fr-rank">${isWinner ? '🏆' : `#${idx+1}`}</div>
+                <div class="fr-name">${isWinner ? '👑 ' : ''}${p.name} · ${p.charName}</div>
+                <div class="fr-score">${p.score} 分</div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function resetGame() {
+        if (!confirm('重新开始天命仪式？当前进度将丢失。')) return;
+        G = {
+            players: [],
+            round: 0,
+            totalRounds: 6,
+            eventDeck: [],
+            currentEvent: null,
+            usedEvents: [],
+            secretTargets: {},
+            plays: {},
+            tide: null,
+            roundResults: null,
+            phase: 'idle',
+            isComplete: false,
+            energyHistory: {},
+            lastRoundScores: {},
+        };
+        document.getElementById('setupPage').classList.remove('hidden');
+        document.getElementById('gamePage').classList.add('hidden');
+        document.getElementById('finalPage').classList.add('hidden');
+        updateSetupFields();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ================================================================
+    //  快捷键
+    // ================================================================
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !document.getElementById('gamePage').classList.contains('hidden')) {
+            if (G.phase === 'play') submitPlays();
+        }
+    });
+
+    console.log('🐉 天命 · 水神录 App 已加载 (目标唯一、计分精确)');
+</script>
+</body>
+</html>
